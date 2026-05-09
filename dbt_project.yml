@@ -1,0 +1,26 @@
+
+name: 'banking_dbt_pipeline'
+version: '1.0.0'
+config-version: 2
+
+profile: 'banking_dbt_pipeline'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  banking_dbt_pipeline:
+    staging:
+      +materialized: view
+      +schema: DEV
+    marts:
+      +materialized: table
+      +schema: PROD

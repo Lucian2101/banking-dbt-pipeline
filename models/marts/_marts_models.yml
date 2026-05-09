@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: dim_clients
+    description: "Client dimension table"
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+      - name: full_name
+        tests: [not_null]
+      - name: client_segment
+        tests: [not_null]
+
+  - name: dim_accounts
+    description: "Account dimension table"
+    columns:
+      - name: account_id
+        tests: [unique, not_null]
+      - name: account_type
+        tests:
+          - accepted_values:
+              values: ['current', 'term_deposit', 'demand_deposit', 'unknown']
+
+  - name: fct_transactions
+    description: "Transaction fact table - incremental"
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: amount
+        tests: [not_null]
+      - name: transaction_type
+        tests:
+          - accepted_values:
+              values: ['credit', 'debit', 'unknown']
+
+  - name: mart_monthly_summary
+    description: "Monthly aggregation per client"
+    columns:
+      - name: client_id
+        tests: [not_null]
+      - name: month
+        tests: [not_null]
