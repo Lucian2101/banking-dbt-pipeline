@@ -1,15 +1,47 @@
-Welcome to your new dbt project!
+# Banking Analytics Pipeline
 
-### Using the starter project
+> End-to-end dbt transformation pipeline on Snowflake simulating a real banking data warehouse.
 
-Try running the following commands:
-- dbt run
-- dbt test
+## Stack
+| Tool | Role |
+|------|------|
+| dbt Core 1.11 | Transformation & testing layer |
+| Snowflake | Cloud data warehouse |
+| GitHub Actions | CI/CD pipeline |
 
+## Architecture
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+RAW (Snowflake) → Staging → Marts
+
+## Models
+
+### Staging (views)
+| Model | Source | Description |
+|-------|--------|-------------|
+| stg__accounts | raw_accounts | Cleaned accounts — normalized types, NULL handling |
+| stg__clients | raw_clients | Normalized clients — segment, full_name, is_adult |
+| stg__transactions | raw_transactions | Transactions — ABS amount, is_credit boolean |
+
+### Marts (tables)
+| Model | Type | Description |
+|-------|------|-------------|
+| dim_clients | table | Client dimension |
+| dim_accounts | table | Account dimension with age_days |
+| fct_transactions | incremental | Transaction fact table — merge strategy |
+| mart_monthly_summary | table | Monthly aggregation per client with RANK |
+
+## Lineage Graph
+![Lineage](lineage.png)
+
+## Tests
+20 tests — 20 passing ✅
+- unique, not_null on all PKs
+- accepted_values on account_type and transaction_type
+- not_null on critical measures
+
+## Run
+```bash
+dbt deps
+dbt build
+dbt docs generate && dbt docs serve
+```
